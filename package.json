@@ -7,6 +7,7 @@
   "scripts": {
     "start": "node src/start.js",
     "dev": "node --watch src/index.js",
+    "authenticate": "node src/checkpoint/authenticate.js",
     "test": "node --test"
   },
   "engines": {

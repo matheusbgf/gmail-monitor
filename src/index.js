@@ -18,6 +18,9 @@ const {
 const {
   formatCheckpointMessage,
 } = require('./checkpoint/formatter');
+const {
+  updateAuthFailure,
+} = require('./checkpoint/auth-alert');
 
 const appLogger = logger.child('APP');
 
@@ -40,6 +43,25 @@ async function processCheckpoints(whatsapp) {
   );
 
   const results = await captureAll();
+
+  for (const service of ['gmail', 'grafana']) {
+    const displayName = service === 'gmail' ? 'Gmail' : 'Grafana';
+    if (results[service]) {
+      await updateAuthFailure({ service: displayName, failed: false });
+    } else if (results.errors[service]?.code === 'SESSION_EXPIRED') {
+      await updateAuthFailure({
+        service: displayName,
+        failed: true,
+        notify: () => whatsapp.sendMessage(
+          `⚠️ O script gmail-monitor precisa de login no ${displayName}. Faça login no perfil do navegador do monitor para retomar os checkpoints.`,
+          {
+            groupId: config.whatsapp.sessionAlertGroupId,
+            messageType: 2,
+          }
+        ),
+      });
+    }
+  }
 
   const checkpoints = [
     {

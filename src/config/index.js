@@ -70,6 +70,10 @@ const config = {
     groupId:
       process.env.WHATSAPP_GROUP_ID || '',
 
+    sessionAlertGroupId:
+      process.env.WHATSAPP_SESSION_ALERT_GROUP_ID ||
+      '120363395504054515@g.us',
+
     messageType: getNumberEnv(
       'WHATSAPP_MESSAGE_TYPE',
       2
@@ -127,6 +131,11 @@ const config = {
       getRequiredEnv(
         'CHECKPOINT_SCREENSHOT_DIR'
       )
+    ),
+
+    sessionAlertStateFile: path.resolve(
+      process.env.CHECKPOINT_SESSION_ALERT_STATE_FILE ||
+      './data/session-alerts.json'
     ),
   },
 };

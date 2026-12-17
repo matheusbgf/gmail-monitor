@@ -17,6 +17,42 @@ const checkpointLogger =
 let browserContext = null;
 let browserConnection = null;
 
+class SessionExpiredError extends Error {
+  constructor(service) {
+    super(`A sessão de ${service} expirou ou não está autenticada.`);
+    this.name = 'SessionExpiredError';
+    this.code = 'SESSION_EXPIRED';
+    this.service = service;
+  }
+}
+
+async function selectorVisible(page, selector) {
+  try {
+    return await page.locator(selector).first().isVisible();
+  } catch {
+    return false;
+  }
+}
+
+async function assertSessionActive(page, service, targetUrl) {
+  const current = new URL(page.url());
+  const target = new URL(targetUrl);
+  const loginPath = /\/(?:login|signin|sign-in|auth|authenticate|servicelogin)(?:\/|$)/i.test(current.pathname);
+  const loginHost = /(?:^|\.)(?:accounts\.google\.com|login|auth|sso)(?:\.|$)/i.test(current.hostname);
+  const passwordForm = await selectorVisible(page, 'input[type="password"]');
+  const googleLoginForm = await selectorVisible(page, '#identifierId');
+
+  if (
+    current.origin !== target.origin ||
+    loginPath ||
+    loginHost ||
+    passwordForm ||
+    googleLoginForm
+  ) {
+    throw new SessionExpiredError(service);
+  }
+}
+
 function getScreenshotDir() {
   return path.resolve(
     config.checkpoint.screenshotDir
@@ -130,16 +166,7 @@ async function capturePage(
   );
 
   await page.waitForTimeout(3000);
-
-  const currentUrl = new URL(page.url());
-  if (
-    currentUrl.hostname === 'accounts.google.com' ||
-    /\/(login|signin)\/?$/i.test(currentUrl.pathname)
-  ) {
-    throw new Error(
-      `Sessão não autenticada para ${filename}; o perfil salvo precisa de autorização.`
-    );
-  }
+  await assertSessionActive(page, filename === 'grafana.png' ? 'Grafana' : 'Gmail', url);
 
   const screenshotPath =
     path.join(
@@ -200,13 +227,7 @@ async function captureGmail() {
   );
 
   await page.waitForTimeout(3000);
-
-  const currentUrl = new URL(page.url());
-  if (currentUrl.hostname !== 'mail.google.com') {
-    throw new Error(
-      'Sessão do Gmail não autenticada; o perfil salvo precisa de autorização.'
-    );
-  }
+  await assertSessionActive(page, 'Gmail', config.checkpoint.gmailUrl);
 
   const screenshotPath =
     path.join(
@@ -258,12 +279,14 @@ async function captureAll() {
   const results = {
     gmail: null,
     grafana: null,
+    errors: {},
   };
 
   try {
     results.gmail =
       await captureGmail();
   } catch (error) {
+    results.errors.gmail = error;
     checkpointLogger.error(
       'Falha ao capturar Gmail.',
       error
@@ -274,18 +297,16 @@ async function captureAll() {
     results.grafana =
       await captureGrafana();
   } catch (error) {
+    results.errors.grafana = error;
     checkpointLogger.error(
       'Falha ao capturar Grafana.',
       error
     );
   }
 
-  if (
-    !results.gmail &&
-    !results.grafana
-  ) {
-    throw new Error(
-      'Nenhuma screenshot do checkpoint foi capturada.'
+  if (!results.gmail && !results.grafana) {
+    checkpointLogger.warn(
+      'Nenhuma captura foi concluída; erros individuais serão processados para alertas de sessão.'
     );
   }
 
@@ -324,4 +345,5 @@ module.exports = {
   captureGrafana,
   captureAll,
   closeBrowser,
+  SessionExpiredError,
 };

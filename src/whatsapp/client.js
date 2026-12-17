@@ -170,7 +170,13 @@ class WhatsAppClient {
    * @param {string} message
    * @returns {Promise<object>}
    */
-  async sendMessage(message) {
+  async sendMessage(
+    message,
+    {
+      groupId = config.whatsapp.groupId,
+      messageType = config.whatsapp.messageType,
+    } = {}
+  ) {
     if (!config.whatsapp.enabled) {
       whatsappLogger.warn(
         'Integração WhatsApp desabilitada. Mensagem não enviada.'
@@ -201,8 +207,8 @@ class WhatsAppClient {
       whatsappLogger.debug(
         'Enviando alerta para o bot WhatsApp.',
         {
-          groupId: config.whatsapp.groupId,
-          messageType: config.whatsapp.messageType,
+          groupId,
+          messageType,
           messageLength: message.length,
         }
       );
@@ -218,9 +224,9 @@ class WhatsAppClient {
           },
 
           body: JSON.stringify({
-            groupId: config.whatsapp.groupId,
+            groupId,
             message,
-            tipo: config.whatsapp.messageType,
+            tipo: messageType,
           }),
 
           signal: controller.signal,
