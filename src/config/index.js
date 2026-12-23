@@ -100,8 +100,8 @@ const config = {
       'CHECKPOINT_GMAIL_URL'
     ),
 
-    grafanaUrl:
-      process.env.CHECKPOINT_GRAFANA_URL || '',
+    zabbixUrl:
+      process.env.CHECKPOINT_ZABBIX_URL || '',
 
     browserHeadless: getBooleanEnv(
       'CHECKPOINT_BROWSER_HEADLESS',

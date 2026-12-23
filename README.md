@@ -1,6 +1,14 @@
 # Gmail Monitor
 
-O serviço captura Gmail e Grafana com Playwright e envia as imagens para a API do WhatsApp configurada no `.env`. A autenticação do WhatsApp usa o token da API remota; este projeto não abre sessão WhatsApp Web.
+O serviço captura Gmail e Zabbix com Playwright e envia as imagens para a API do WhatsApp configurada no `.env`. A autenticação do WhatsApp usa o token da API remota; este projeto não abre sessão WhatsApp Web.
+
+## Execução no Windows
+
+Execute o monitor no próprio computador Windows que consegue acessar o Gmail e o Zabbix. Configure `CHECKPOINT_ZABBIX_URL` no `.env` com a página do Zabbix que deve aparecer na captura. O Gmail e o Zabbix usam o mesmo perfil persistente do navegador, mas mantêm sessões separadas por site.
+
+Instale o Node.js 20 ou mais recente e as dependências com `npm ci`. Em seguida, execute `npm run authenticate` e entre manualmente no Gmail e no Zabbix na janela aberta. O comando não preenche senhas nem contorna MFA ou SSO. Depois, `npm start` captura os dois serviços no intervalo configurado por `CHECKPOINT_INTERVAL` (uma hora por padrão).
+
+Se for usar Chrome instalado em vez do Chromium do Playwright, configure `CHECKPOINT_BROWSER_CDP_ENABLED=true` e `CHECKPOINT_CHROME_EXECUTABLE` com o caminho do `chrome.exe`. A porta DevTools deve continuar vinculada a `127.0.0.1`.
 
 ## Chrome visível integrado ao `npm start`
 
@@ -12,11 +20,11 @@ A opção CDP fica desativada por padrão para manter o modo headless dos servid
 
 ## Avisos de sessão
 
-Antes de capturar cada tela, o monitor verifica redirecionamentos para outro domínio, rotas de login e formulários de autenticação no Gmail e no Grafana. Se a autenticação falhar, pula somente aquele checkpoint e envia uma mensagem ao grupo `WHATSAPP_SESSION_ALERT_GROUP_ID` (padrão `120363395504054515@g.us`). O aviso é enviado uma vez por falha contínua; após uma captura autenticada, uma falha futura gera novo aviso. A frequência da verificação é definida por `CHECKPOINT_INTERVAL`.
+Antes de capturar cada tela, o monitor verifica redirecionamentos para outro domínio, rotas de login e formulários de autenticação no Gmail e no Zabbix. Se a autenticação falhar, pula somente aquele checkpoint e envia uma mensagem ao grupo `WHATSAPP_SESSION_ALERT_GROUP_ID` (padrão `120363395504054515@g.us`). O aviso é enviado uma vez por falha contínua; após uma captura autenticada, uma falha futura gera novo aviso. A frequência da verificação é definida por `CHECKPOINT_INTERVAL`.
 
 Com CDP habilitado, renove a sessão na janela do Chrome iniciada junto com `npm start`. Em modo headless, habilite temporariamente o Chrome visível ou use `node src/checkpoint/login.js` para confirmar a sessão Gmail após autenticá-la pelo fluxo aprovado. O monitor continua verificando no próximo ciclo.
 
-Para fazer login interativo e enviar os checkpoints de confirmação imediatamente, pare o monitor, execute `npm run authenticate`, entre no Gmail e no Grafana na janela que abrir e aguarde as mensagens de confirmação de envio. O comando tem limite de 20 minutos para concluir cada login e usa o mesmo perfil persistente do monitor.
+Para fazer login interativo e enviar os checkpoints de confirmação imediatamente, pare o monitor, execute `npm run authenticate`, entre no Gmail e no Zabbix na janela que abrir e aguarde as mensagens de confirmação de envio. O comando tem limite de 20 minutos para concluir cada login e usa o mesmo perfil persistente do monitor.
 
 ## Execução sem interface gráfica
 
@@ -30,6 +38,6 @@ node src/checkpoint/login.js
 
 O comando valida uma sessão já existente; não preenche senha nem contorna MFA, SSO ou verificações do Google. Um perfil vazio não consegue autenticar a interface do Gmail do zero sem uma autorização interativa. Para autenticação sem navegador desde a primeira execução, a alternativa suportada é Google Workspace com delegação de domínio e Gmail API; isso exige trocar a captura visual do Gmail por uma integração de API e autorização do administrador. Uma conta Gmail pessoal não oferece essa delegação.
 
-O Gmail e o Grafana precisam estar autenticados no mesmo perfil persistente. A integração WhatsApp usa `WHATSAPP_API_TOKEN` e a API remota configurada no `.env`; a sessão do WhatsApp fica fora deste projeto.
+O Gmail e o Zabbix precisam estar autenticados no mesmo perfil persistente. A integração WhatsApp usa `WHATSAPP_API_TOKEN` e a API remota configurada no `.env`; a sessão do WhatsApp fica fora deste projeto.
 
 `CHECKPOINT_BROWSER_HEADLESS=true` mantém o modo padrão sem interface quando CDP está desativado. Não rode dois Chromes simultaneamente usando o mesmo `CHECKPOINT_BROWSER_DATA_DIR`.

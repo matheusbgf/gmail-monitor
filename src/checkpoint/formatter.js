@@ -9,7 +9,7 @@ function formatCheckpointMessage(tool) {
 
   const tools = {
     gmail: 'Gmail',
-    grafana: 'Grafana',
+    zabbix: 'Zabbix',
   };
 
   const toolName = tools[normalizedTool];

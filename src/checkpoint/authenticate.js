@@ -37,8 +37,8 @@ async function waitForAuthenticatedSession(page, service, url) {
 }
 
 async function main() {
-  if (!config.checkpoint.grafanaUrl) {
-    throw new Error('Configure CHECKPOINT_GRAFANA_URL antes de usar este fluxo.');
+  if (!config.checkpoint.zabbixUrl) {
+    throw new Error('Configure CHECKPOINT_ZABBIX_URL antes de usar este fluxo.');
   }
 
   ensurePrivateBrowserProfile(config.checkpoint.browserDataDir);
@@ -59,8 +59,8 @@ async function main() {
     );
     await waitForAuthenticatedSession(
       page,
-      'Grafana',
-      config.checkpoint.grafanaUrl
+      'Zabbix',
+      config.checkpoint.zabbixUrl
     );
   } finally {
     await context.close();
@@ -74,7 +74,7 @@ async function main() {
 
   for (const [service, imagePath] of [
     ['gmail', results.gmail],
-    ['grafana', results.grafana],
+    ['zabbix', results.zabbix],
   ]) {
     if (!imagePath) continue;
     try {
@@ -85,7 +85,7 @@ async function main() {
       if (result?.skipped) {
         throw new Error('Envio desativado: habilite WHATSAPP_ENABLED no .env.');
       }
-      await updateAuthFailure({ service: service === 'gmail' ? 'Gmail' : 'Grafana', failed: false });
+      await updateAuthFailure({ service: service === 'gmail' ? 'Gmail' : 'Zabbix', failed: false });
       sentCount += 1;
       console.log(`Checkpoint de confirmação de ${service} enviado.`);
     } finally {

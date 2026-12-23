@@ -142,7 +142,8 @@ async function getBrowserContext() {
 async function capturePage(
   page,
   url,
-  filename
+  filename,
+  service
 ) {
   if (!url) {
     throw new Error(
@@ -166,7 +167,7 @@ async function capturePage(
   );
 
   await page.waitForTimeout(3000);
-  await assertSessionActive(page, filename === 'grafana.png' ? 'Grafana' : 'Gmail', url);
+  await assertSessionActive(page, service, url);
 
   const screenshotPath =
     path.join(
@@ -253,7 +254,7 @@ async function captureGmail() {
   return screenshotPath;
 }
 
-async function captureGrafana() {
+async function captureZabbix() {
   const context =
     await getBrowserContext();
 
@@ -263,8 +264,9 @@ async function captureGrafana() {
   try {
     return await capturePage(
       page,
-      config.checkpoint.grafanaUrl,
-      'grafana.png'
+      config.checkpoint.zabbixUrl,
+      'zabbix.png',
+      'Zabbix'
     );
   } finally {
     await page.close();
@@ -278,7 +280,7 @@ async function captureAll() {
 
   const results = {
     gmail: null,
-    grafana: null,
+    zabbix: null,
     errors: {},
   };
 
@@ -294,17 +296,17 @@ async function captureAll() {
   }
 
   try {
-    results.grafana =
-      await captureGrafana();
+    results.zabbix =
+      await captureZabbix();
   } catch (error) {
-    results.errors.grafana = error;
+    results.errors.zabbix = error;
     checkpointLogger.error(
-      'Falha ao capturar Grafana.',
+      'Falha ao capturar Zabbix.',
       error
     );
   }
 
-  if (!results.gmail && !results.grafana) {
+  if (!results.gmail && !results.zabbix) {
     checkpointLogger.warn(
       'Nenhuma captura foi concluída; erros individuais serão processados para alertas de sessão.'
     );
@@ -314,7 +316,7 @@ async function captureAll() {
     'Captura do checkpoint concluída.',
     {
       gmail: results.gmail,
-      grafana: results.grafana,
+      zabbix: results.zabbix,
     }
   );
 
@@ -342,7 +344,7 @@ async function closeBrowser() {
 
 module.exports = {
   captureGmail,
-  captureGrafana,
+  captureZabbix,
   captureAll,
   closeBrowser,
   SessionExpiredError,

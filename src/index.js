@@ -30,7 +30,7 @@ let shuttingDown = false;
 /**
  * Processa os checkpoints.
  *
- * Captura Gmail e Grafana e envia os screenshots
+ * Captura Gmail e Zabbix e envia os screenshots
  * para o bot WhatsApp remoto.
  */
 async function processCheckpoints(whatsapp) {
@@ -44,8 +44,8 @@ async function processCheckpoints(whatsapp) {
 
   const results = await captureAll();
 
-  for (const service of ['gmail', 'grafana']) {
-    const displayName = service === 'gmail' ? 'Gmail' : 'Grafana';
+  for (const service of ['gmail', 'zabbix']) {
+    const displayName = service === 'gmail' ? 'Gmail' : 'Zabbix';
     if (results[service]) {
       await updateAuthFailure({ service: displayName, failed: false });
     } else if (results.errors[service]?.code === 'SESSION_EXPIRED') {
@@ -69,8 +69,8 @@ async function processCheckpoints(whatsapp) {
       screenshotPath: results.gmail,
     },
     {
-      tool: 'grafana',
-      screenshotPath: results.grafana,
+      tool: 'zabbix',
+      screenshotPath: results.zabbix,
     },
   ];
 
