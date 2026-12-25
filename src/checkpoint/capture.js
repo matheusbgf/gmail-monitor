@@ -343,6 +343,7 @@ async function closeBrowser() {
 }
 
 module.exports = {
+  assertSessionActive,
   captureGmail,
   captureZabbix,
   captureAll,
